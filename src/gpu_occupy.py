@@ -20,7 +20,7 @@ import os
 import signal
 import sys
 import time
-from multiprocessing import Process, Event
+import multiprocessing as mp
 
 import torch
 
@@ -157,11 +157,12 @@ def main():
     for g, m, u in zip(gpu_ids, mems, utils):
         print(f"  gpu{g}: mem={m:.1f} GiB, util={u:.0f}%", flush=True)
 
-    stop_event = Event()
+    ctx = mp.get_context("spawn")
+    stop_event = ctx.Event()
     procs = []
     for g, m, u in zip(gpu_ids, mems, utils):
-        p = Process(target=worker, args=(g, m, u, args.matrix, args.period, stop_event),
-                    daemon=False)
+        p = ctx.Process(target=worker, args=(g, m, u, args.matrix, args.period, stop_event),
+                        daemon=False)
         p.start()
         procs.append(p)
 
